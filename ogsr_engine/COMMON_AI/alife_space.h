@@ -103,6 +103,25 @@ enum EHitType
     eHitTypeMax,
 };
 
+enum ECondType
+{
+    eCondTypeHealth = u32(0),
+    eCondTypePower,
+    eCondTypeBleeding,
+    eCondTypeRadiation,
+    eCondTypePsyHealth,
+    eCondTypeAlcohol,
+    eCondTypeSatiety,
+    eCondTypeThirst,
+    eCondTypeMorale,
+    eCondTypeWeightStand,
+    eCondTypeWeightWalk,
+    eCondTypeWeightAccel,
+    eCondTypeWeightRun,
+    eCondTypeWeightJump,
+    eCondTypeMax,
+};
+
 enum ETakeType
 {
     eTakeTypeAll,

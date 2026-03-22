@@ -23,11 +23,9 @@
 #include "CustomOutfit.h"
 #include "actorcondition.h"
 #include "UIGameCustom.h"
-
 // breakpoints
 #include "../xr_3da/xr_input.h"
-
-//
+// breakpoints
 #include "Actor.h"
 #include "actor_anim_defs.h"
 #include "HudItem.h"
@@ -1069,12 +1067,12 @@ void CActor::shedule_Update(u32 DT)
     //эффектор включаемый при ходьбе
     if (!m_holder)
     {
-        if (!pCamBobbing)
-        {
-            pCamBobbing = xr_new<CEffectorBobbing>();
-            Cameras().AddCamEffector(pCamBobbing);
-        }
-        pCamBobbing->SetState(mstate_real, conditions().IsLimping(), IsZoomAimingMode());
+        //if (!pCamBobbing)
+        //{
+        //    pCamBobbing = xr_new<CEffectorBobbing>();
+        //    Cameras().AddCamEffector(pCamBobbing);
+        //}
+        //pCamBobbing->SetState(mstate_real, conditions().IsLimping(), IsZoomAimingMode());
     }
 
     //звук тяжелого дыхания при уталости и хромании
@@ -1550,27 +1548,13 @@ void CActor::UpdateArtefactsOnBelt()
     }
 
     auto effects = ActiveArtefactsOnBelt();
-
-    if (!fis_zero(effects.BleedingRestoreSpeed))
-        conditions().ChangeBleeding(effects.BleedingRestoreSpeed * f_update_time);
-
-    if (!fis_zero(effects.HealthRestoreSpeed))
-        conditions().ChangeHealth(effects.HealthRestoreSpeed * f_update_time);
-
-    if (!fis_zero(effects.PowerRestoreSpeed))
-        conditions().ChangePower(effects.PowerRestoreSpeed * f_update_time);
-
-    if (!fis_zero(effects.SatietyRestoreSpeed))
-        conditions().ChangeSatiety(effects.SatietyRestoreSpeed * f_update_time);
-
-    if (!fis_zero(effects.ThirstRestoreSpeed))
-        conditions().ChangeThirst(effects.ThirstRestoreSpeed * f_update_time);
-
-    if (!fis_zero(effects.PsyHealthRestoreSpeed))
-        conditions().ChangePsyHealth(effects.PsyHealthRestoreSpeed * f_update_time);
-
-    if (!fis_zero(effects.RadiationRestoreSpeed))
-        conditions().ChangeRadiation(effects.RadiationRestoreSpeed * f_update_time);
+    conditions().SetSpeedArtValue(eCondTypeBleeding, effects.BleedingRestoreSpeed);
+    conditions().SetSpeedArtValue(eCondTypeHealth, effects.HealthRestoreSpeed);
+    conditions().SetSpeedArtValue(eCondTypePower, effects.PowerRestoreSpeed);
+    conditions().SetSpeedArtValue(eCondTypeSatiety, effects.SatietyRestoreSpeed);
+    conditions().SetSpeedArtValue(eCondTypeThirst, effects.ThirstRestoreSpeed);
+    conditions().SetSpeedArtValue(eCondTypePsyHealth, effects.PsyHealthRestoreSpeed);
+    conditions().SetSpeedArtValue(eCondTypeRadiation, effects.RadiationRestoreSpeed);
 
     callback(GameObject::eUpdateArtefactsOnBelt)(f_update_time);
 }

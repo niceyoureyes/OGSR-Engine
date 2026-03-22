@@ -4,6 +4,8 @@
 #include "UIMessagesWindow.h"
 #include "../UIZoneMap.h"
 
+#include <iostream>
+#include <fstream>
 #include <dinput.h>
 #include "../actor.h"
 #include "../HUDManager.h"
@@ -51,7 +53,7 @@
 using namespace InventoryUtilities;
 
 #define DEFAULT_MAP_SCALE 1.f
-#define MAININGAME_XML "maingame.xml"
+#define MAININGAME_XML "ui_maingame.xml"
 
 static CUIMainIngameWnd* GetMainIngameWindow()
 {
@@ -358,20 +360,6 @@ void CUIMainIngameWnd::Update()
                 TurnOffWarningIcon(ewiInvincible);
         }
 
-        // Armor indicator stuff
-        PIItem pItem = m_pActor->inventory().ItemFromSlot(OUTFIT_SLOT);
-        if (pItem)
-        {
-            UIArmorBar.Show(true);
-            UIStaticArmor.Show(true);
-            UIArmorBar.SetProgressPos(pItem->GetCondition() * 100);
-        }
-        else
-        {
-            UIArmorBar.Show(false);
-            UIStaticArmor.Show(false);
-        }
-
         UpdateActiveItemInfo();
 
         EWarningIcons i = ewiWeaponJammed;
@@ -430,7 +418,52 @@ void CUIMainIngameWnd::Update()
 
     // health&armor
     UIHealthBar.SetProgressPos(m_pActor->GetfHealth() * 100.0f);
+    UIArmorBar.SetProgressPos(m_pActor->conditions().GetPower() * 100.0f);
     UIMotionIcon.SetPower(m_pActor->conditions().GetPower() * 100.0f);
+
+    string128 _buff;
+    float hp_restore_tota = m_pActor->conditions().GetSpeedTotalUIHealth();
+    float po_restore_tota = m_pActor->conditions().GetSpeedTotalUIPower();
+
+    sprintf_s(_buff, sizeof(_buff), "%04lld/%04lld %s%.6f"
+                                  , (long long)(m_pActor->conditions().GetHealth() * 1000)
+                                  , (long long)(m_pActor->conditions().GetMaxHealth() * 1000)
+                                  , (hp_restore_tota >= 0 ? "+" : "")
+                                  , hp_restore_tota);
+
+    UIHealthBar.m_UIBackgroundItem.SetVTextAlignment(valCenter);
+    UIHealthBar.m_UIBackgroundItem.SetText(_buff);
+    UIHealthBar.m_UIProgressItem.SetVTextAlignment(valCenter);
+    UIHealthBar.m_UIProgressItem.SetText(_buff);
+
+    sprintf_s(_buff, sizeof(_buff), "%04lld/%04lld %s%.6f"
+                                  , (long long)(m_pActor->conditions().GetPower() * 1000)
+                                  , (long long)(m_pActor->conditions().GetMaxPower() * 1000)
+                                  , (po_restore_tota >= 0 ? "+" : "")
+                                  , po_restore_tota);
+
+    UIArmorBar.m_UIBackgroundItem.SetVTextAlignment(valCenter);
+    UIArmorBar.m_UIBackgroundItem.SetText(_buff);
+    UIArmorBar.m_UIProgressItem.SetVTextAlignment(valCenter);
+    UIArmorBar.m_UIProgressItem.SetText(_buff);
+
+    float hp_restore_arts = m_pActor->ActiveArtefactsOnBelt().HealthRestoreSpeed;
+    SEntityConditionVal eat = m_pActor->conditions().GetConditionEntity(eCondTypeSatiety);
+    SEntityConditionVal water = m_pActor->conditions().GetConditionEntity(eCondTypeThirst);
+    SEntityConditionVal power = m_pActor->conditions().GetConditionEntity(eCondTypePower);
+
+    HUD().Font().pFontMedium->SetColor(0xffffffff);
+    HUD().Font().pFontMedium->OutSet(170, 530);
+    HUD().Font().pFontMedium->SetWidthScale(2);
+    HUD().Font().pFontMedium->SetHeightScale(2);
+    HUD().Font().pFontMedium->OutNext("[Restore Arts ]: %.7f", hp_restore_arts);
+    HUD().Font().pFontMedium->OutNext("[Restore Total]: %.7f", hp_restore_tota);
+    HUD().Font().pFontMedium->OutNext("[Eat     Curr ]: %.7f", eat.cur);
+    HUD().Font().pFontMedium->OutNext("[Water   Curr ]: %.7f", water.cur);
+    HUD().Font().pFontMedium->OutNext("[Power   Curr ]: %.7f", power.cur);
+    HUD().Font().pFontMedium->OutNext("[Power   SpeA ]: %.7f", power.speed_arts);
+    HUD().Font().pFontMedium->OutNext("[Power   SpeT ]: %.7f", power.speed_total);
+    HUD().Font().pFontMedium->OutNext("[Power   STUI ]: %.7f", power.speed_total_UI);
 
     UIZoneMap->UpdateRadar(Device.vCameraPosition);
     float h, p;

@@ -16,26 +16,32 @@
 #include "weapon.h"
 #include "PDA.h"
 #include "ai/monsters/BaseMonster/base_monster.h"
-
-#define MAX_SATIETY 1.0f
-#define START_SATIETY 0.5f
+#include "UI.h"
+#include "HUDManager.h"
 
 BOOL GodMode() { return psActorFlags.test(AF_GODMODE); }
 
 CActorCondition::CActorCondition(CActor* object) : inherited(object)
-{
+{    
+    m_conds_active[eCondTypeHealth] = 1;
+    m_conds_active[eCondTypePower] = 1;
+    m_conds_active[eCondTypeBleeding] = 1;
+    m_conds_active[eCondTypeRadiation] = 1;
+    m_conds_active[eCondTypePsyHealth] = 1;
+    m_conds_active[eCondTypeAlcohol] = 1;
+    m_conds_active[eCondTypeSatiety] = 1;
+    m_conds_active[eCondTypeThirst] = 1;
+    m_conds_active[eCondTypeMorale] = 1;
+
     m_fJumpPower = 0.f;
-    m_fStandPower = 0.f;
     m_fWalkPower = 0.f;
+    m_fStandPower = 0.f;
     m_fJumpWeightPower = 0.f;
     m_fWalkWeightPower = 0.f;
-    m_fOverweightWalkK = 0.f;
     m_fOverweightJumpK = 0.f;
+    m_fOverweightWalkK = 0.f;
     m_fAccelK = 0.f;
     m_fSprintK = 0.f;
-    m_fAlcohol = 0.f;
-    m_fSatiety = 1.0f;
-    m_fThirst = 1.0f;
 
     m_bJumpRequirePower = false;
 
@@ -58,18 +64,18 @@ void CActorCondition::LoadCondition(LPCSTR entity_section)
     LPCSTR section = READ_IF_EXISTS(pSettings, r_string, entity_section, "condition_sect", entity_section);
 
     m_fJumpPower = pSettings->r_float(section, "jump_power");
-    m_fStandPower = pSettings->r_float(section, "stand_power");
     m_fWalkPower = pSettings->r_float(section, "walk_power");
+    m_fStandPower = pSettings->r_float(section, "stand_power");
     m_fJumpWeightPower = pSettings->r_float(section, "jump_weight_power");
     m_fWalkWeightPower = pSettings->r_float(section, "walk_weight_power");
-    m_fOverweightWalkK = pSettings->r_float(section, "overweight_walk_k");
     m_fOverweightJumpK = pSettings->r_float(section, "overweight_jump_k");
+    m_fOverweightWalkK = pSettings->r_float(section, "overweight_walk_k");
     m_fAccelK = pSettings->r_float(section, "accel_k");
     m_fSprintK = pSettings->r_float(section, "sprint_k");
 
     m_bJumpRequirePower = READ_IF_EXISTS(pSettings, r_bool, section, "jump_require_power", false);
 
-    //порог силы и здоровья меньше которого актер начинает хромать
+    // порог силы и здоровья меньше которого актер начинает хромать
     m_fLimpingHealthBegin = pSettings->r_float(section, "limping_health_begin");
     m_fLimpingHealthEnd = pSettings->r_float(section, "limping_health_end");
     R_ASSERT(m_fLimpingHealthBegin <= m_fLimpingHealthEnd);
@@ -87,49 +93,20 @@ void CActorCondition::LoadCondition(LPCSTR entity_section)
     R_ASSERT(m_fCantSprintPowerBegin <= m_fCantSprintPowerEnd);
 
     m_fPowerLeakSpeed = pSettings->r_float(section, "max_power_leak_speed");
-
-    m_fV_Alcohol = pSettings->r_float(section, "alcohol_v");
-    m_fV_Power = READ_IF_EXISTS(pSettings, r_float, section, "power_v", 0.0f);
-
-    m_fV_Satiety = pSettings->r_float(section, "satiety_v");
-    m_fV_SatietyPower = pSettings->r_float(section, "satiety_power_v");
-    m_fV_SatietyHealth = pSettings->r_float(section, "satiety_health_v");
-
-    m_fSatietyLightLimit = READ_IF_EXISTS(pSettings, r_float, section, "satiety_light_limit", 0.0f);
-    clamp(m_fSatietyLightLimit, 0.0f, 1.0f);
-
-    m_fSatietyCriticalLimit = READ_IF_EXISTS(pSettings, r_float, section, "satiety_critical_limit", 0.0f);
-    clamp(m_fSatietyCriticalLimit, 0.0f, 1.0f);
-
-    if (m_fSatietyCriticalLimit > m_fSatietyLightLimit)
-    {
-        m_fSatietyCriticalLimit = m_fSatietyLightLimit;
-    }
-
-    if (Core.Features.test(xrCore::Feature::actor_thirst))
-    {
-        m_fThirstLightLimit = READ_IF_EXISTS(pSettings, r_float, section, "thirst_light_limit", 0.0f);
-        clamp(m_fThirstLightLimit, 0.0f, 1.0f);
-
-        m_fThirstCriticalLimit = READ_IF_EXISTS(pSettings, r_float, section, "thirst_critical_limit", 0.0f);
-        clamp(m_fThirstCriticalLimit, 0.0f, 1.0f);
-
-        if (m_fThirstCriticalLimit > m_fThirstLightLimit)
-        {
-            m_fThirstCriticalLimit = m_fThirstLightLimit;
-        }
-
-        m_fV_Thirst = pSettings->r_float(section, "thirst_v");
-        m_fV_ThirstPower = pSettings->r_float(section, "thirst_power_v");
-        m_fV_ThirstHealth = pSettings->r_float(section, "thirst_health_v");
-    }
-
     m_MaxWalkWeight = pSettings->r_float(section, "max_walk_weight");
-}
 
-//вычисление параметров с ходом времени
-#include "UI.h"
-#include "HUDManager.h"
+    SetSpeedAlcohol(pSettings->r_float(section, "alcohol_v"));
+    SetSpeedPower(READ_IF_EXISTS(pSettings, r_float, section, "power_v", 0.0f));
+    m_JumpDeltaCoef = READ_IF_EXISTS(pSettings, r_float, section, "jump_delta_coef", 0.0f);
+
+    SetSpeedSatiety(pSettings->r_float(section, "satiety_v"));
+    SetRel_SatietyPower(pSettings->r_float(section, "satiety_power_v"));
+    SetRel_SatietyHealth(pSettings->r_float(section, "satiety_health_v"));
+    
+    SetSpeedThirst(pSettings->r_float(section, "thirst_v"));
+    SetRel_ThirstPower(pSettings->r_float(section, "thirst_power_v"));
+    SetRel_ThirstHealth(pSettings->r_float(section, "thirst_health_v"));
+}
 
 void CActorCondition::UpdateCondition()
 {
@@ -140,45 +117,15 @@ void CActorCondition::UpdateCondition()
     if (!object().Local() && m_object != Level().CurrentViewEntity())
         return;
 
-    float weight = object().GetCarryWeight();
-    float max_weight;
-    if (Core.Features.test(xrCore::Feature::condition_jump_weight_mod))
-        max_weight = object().inventory().GetMaxWeight() + object().ArtefactsAddWeight(false);
-    else
-        max_weight = object().MaxCarryWeight();
-
-    float weight_coef = weight / max_weight;
-
-    if ((object().mstate_real & mcAnyMove))
-    {
-        ConditionWalk(weight_coef, isActorAccelerated(object().mstate_real, object().IsZoomAimingMode()), (object().mstate_real & mcSprint) != 0);
-    }
-    else
-    {
-        ConditionStand(weight_coef);
-    }
-
     if (m_fPowerLeakSpeed > 0.0f)
     {
         float k_max_power = 1.0f;
 
-        if (true)
-        {
-            float base_w = object().MaxCarryWeight();
-
-            k_max_power = 1.0f + _min(weight, base_w) / base_w + _max(0.0f, (weight - base_w) / 10.0f);
-        }
-        else
-            k_max_power = 1.0f;
-
         SetMaxPower(GetMaxPower() - m_fPowerLeakSpeed * m_fDeltaTime * k_max_power);
-    }    
-
-    m_fAlcohol += m_fV_Alcohol * m_fDeltaTime;
-    clamp(m_fAlcohol, 0.0f, 1.0f);
+    }
 
     CEffectorCam* ce = Actor()->Cameras().GetCamEffector((ECamEffectorType)effAlcohol);
-    if ((m_fAlcohol > 0.0001f))
+    if ((GetAlcohol() > 0.0001f))
     {
         if (!ce)
         {
@@ -213,12 +160,7 @@ void CActorCondition::UpdateCondition()
     }
 
     if (fis_zero(GetPsyHealth()))
-        health() = 0.0f;
-
-    UpdateSatiety();
-
-    if (Core.Features.test(xrCore::Feature::actor_thirst))
-        UpdateThirst();
+        SetHealth(0.0f);
 
     inherited::UpdateCondition();
 
@@ -326,88 +268,6 @@ float CActorCondition::GetInjuriousMaterialDamage()
     return 0.0f;
 }
 
-void CActorCondition::UpdateSatiety()
-{
-    if (m_fSatiety > 0)
-    {
-        m_fSatiety -= m_fV_Satiety * m_fDeltaTime;
-        clamp(m_fSatiety, 0.0f, 1.0f);
-    }
-
-    float satiety_health_koef = 1;
-    float satiety_power_koef = 1;
-
-    if (m_fSatietyLightLimit > 0)
-    {
-        if (m_fSatiety < m_fSatietyLightLimit)
-        {
-            satiety_power_koef = m_fSatiety / m_fSatietyLightLimit;
-
-            const float critical_k = m_fSatietyCriticalLimit / m_fSatietyLightLimit;
-            satiety_health_koef = (m_fSatiety / m_fSatietyLightLimit - critical_k) / (m_fSatiety >= m_fSatietyCriticalLimit ? 1 - critical_k : critical_k);
-        }
-    }
-    else
-    {
-        if (fis_zero(m_fSatiety))
-        {
-            satiety_health_koef = -1;
-        }
-    }
-
-    if (m_bIsBleeding && satiety_health_koef > 0)
-    {
-        satiety_health_koef = 0;
-    }
-
-    m_fDeltaHealth += m_fV_SatietyHealth * satiety_health_koef * m_fDeltaTime;
-    m_fDeltaPower += m_fV_SatietyPower * satiety_power_koef * m_fDeltaTime;
-}
-
-void CActorCondition::UpdateThirst()
-{
-    if (m_fThirst > 0)
-    {
-        m_fThirst -= m_fV_Thirst * m_fDeltaTime;
-        clamp(m_fThirst, 0.0f, 1.0f);
-    }
-
-    float thirst_health_koef = 1;
-    float thirst_power_koef = 0;
-
-    if (m_fThirstLightLimit > 0)
-    {
-        if (m_fThirst < m_fThirstLightLimit)
-        {
-            thirst_power_koef = (1 - m_fThirst / m_fThirstLightLimit) * -1;
-
-            const float critical_k = m_fThirstCriticalLimit / m_fThirstLightLimit;
-            thirst_health_koef = (m_fThirst / m_fThirstLightLimit - critical_k) / (m_fThirst >= m_fThirstCriticalLimit ? 1 - critical_k : critical_k);
-        }
-    }
-    else
-    {
-        if (fis_zero(m_fThirst))
-        {
-            thirst_health_koef = -1;
-        }
-    }
-
-    if (m_bIsBleeding && thirst_health_koef > 0)
-    {
-        thirst_health_koef = 0;
-    }
-
-    m_fDeltaHealth += m_fV_ThirstHealth * thirst_health_koef * m_fDeltaTime;
-    m_fDeltaPower += m_fV_ThirstPower * thirst_power_koef * m_fDeltaTime;
-}
-
-void CActorCondition::UpdatePower()
-{
-    m_fPower += m_fV_Power * m_fDeltaTime;
-    clamp(m_fPower, 0.0f, 1.0f);
-}
-
 CWound* CActorCondition::ConditionHit(SHit* pHDS)
 {
     if (GodMode())
@@ -415,42 +275,112 @@ CWound* CActorCondition::ConditionHit(SHit* pHDS)
     return inherited::ConditionHit(pHDS);
 }
 
-void CActorCondition::PowerHit(float power, bool apply_outfit)
+void CActorCondition::PowerHit(float power_, bool apply_outfit)
 {
-    m_fPower -= apply_outfit ? HitPowerEffect(power) : power;
-    clamp(m_fPower, 0.f, 1.f);
+    SetPower(GetPower() - (apply_outfit ? HitPowerEffect(power_) : power_));
 }
+
+
+
+void CActorCondition::UpdatePower(bool is_jump)
+{
+    static bool need_set_weight_scaler = 1;
+    EActorMoveType movet;
+    ECondType ect;
+    float x, xk = 1.f;
+    float y, yk = 1.f;
+    float overweight;
+
+    if (is_jump)
+    {
+        ect = eCondTypeWeightJump;
+        movet = eActMoveTypeJump;
+    }
+    else if (!(object().mstate_real & mcAnyMove))
+    {
+        ect = eCondTypeWeightStand;
+        movet = eActMoveTypeStand;
+    }
+    else if (isActorAccelerated(object().mstate_real, object().IsZoomAimingMode()))
+    {
+        if ((object().mstate_real & mcSprint))
+        {
+            ect = eCondTypeWeightRun;
+            movet = eActMoveTypeRun;
+        }
+        else
+        {
+            ect = eCondTypeWeightAccel;
+            movet = eActMoveTypeAccel;
+        }
+    }
+    else
+    {
+        ect = eCondTypeWeightWalk;
+        movet = eActMoveTypeWalk;
+    }
+    
+    /* First time initialisation */
+    if (need_set_weight_scaler)
+    {
+        need_set_weight_scaler = 0;
+        overweight = 0 - object().inventory().GetMaxWeight();
+        m_scaler.Load(eCondTypeWeightStand, eCondTypePower, overweight, 20, {overweight, 0, 10, 20}, {0, 0, 0, 0 });
+        m_scaler.Load(eCondTypeWeightWalk , eCondTypePower, overweight, 20, {overweight, 0, 10, 20}, {0, 1, 3, 7 });
+        m_scaler.Load(eCondTypeWeightAccel, eCondTypePower, overweight, 20, {overweight, 0, 10, 20}, {1, 2, 4, 8 });
+        m_scaler.Load(eCondTypeWeightRun  , eCondTypePower, overweight, 20, {overweight, 0, 10, 20}, {2, 3, 5, 9 });
+        m_scaler.Load(eCondTypeWeightJump , eCondTypePower, overweight, 20, {overweight, 0, 10, 20}, {3, 5, 8, 13});
+
+        m_move_coefs[eActMoveTypeStand] = CActorMoveCoef(2.0, 0.025, 1);
+        m_move_coefs[eActMoveTypeWalk]  = CActorMoveCoef(1.4, 0.025, 1);
+        m_move_coefs[eActMoveTypeAccel] = CActorMoveCoef(1.2, 0.025, 2);
+        m_move_coefs[eActMoveTypeRun]   = CActorMoveCoef(1.0, 0.025, 4);
+        m_move_coefs[eActMoveTypeJump]  = CActorMoveCoef(0.5, 0.025, 8);
+    }
+
+    /* Calc common koef */
+    float power_k = 1;
+    float rad_roat_k = m_scaler.Scale(eCondTypeRadiation, eCondTypePower, GetRadiation());
+    float bleeding_k = 0;
+    float starve_k = (m_bIsBleeding) ? 0 : m_scaler.Scale(eCondTypeSatiety, eCondTypePower, GetSatiety());
+    float dry_k = (m_bIsBleeding) ? 0 : m_scaler.Scale(eCondTypeThirst, eCondTypePower, GetThirst());
+    float artifact_k = GetSpeedArtPower();
+    x = power_k + rad_roat_k + bleeding_k + starve_k + dry_k + artifact_k;
+    overweight = object().GetCarryWeight() - object().MaxCarryWeight();
+
+    /* Justify koef */
+    x = m_move_coefs[movet].CalcMoveCoef(x);
+    y = m_scaler.Scale(ect, eCondTypePower, overweight);
+
+    if (is_jump)
+    {
+        ChangePower((x * xk - y * yk) * GetSpeedPower() * m_JumpDeltaCoef);
+    }
+    else
+    {
+        ChangeSpeedTotalValue(eCondTypePower, (x * xk - y * yk) * GetSpeedPower());
+    }
+}
+
+
 
 // weight - "удельный" вес от 0..1
 void CActorCondition::ConditionJump(float weight)
 {
-    float power = m_fJumpPower;
-    power += m_fJumpWeightPower * weight * (weight > 1.f ? m_fOverweightJumpK : 1.f);
-    m_fPower -= HitPowerEffect(power);
-}
-void CActorCondition::ConditionWalk(float weight, bool accel, bool sprint)
-{
-    float power = m_fWalkPower;
-    power += m_fWalkWeightPower * weight * (weight > 1.f ? m_fOverweightWalkK : 1.f);
-    power *= m_fDeltaTime * (accel ? (sprint ? m_fSprintK : m_fAccelK) : 1.f);
-    m_fPower -= HitPowerEffect(power);
-}
-
-void CActorCondition::ConditionStand(float weight)
-{
-    float power = m_fStandPower;
-    power *= m_fDeltaTime;
-    m_fPower -= power;
+    (void)weight;
+    UpdatePower(1);
 }
 
 bool CActorCondition::IsCantWalk()
 {
-    if (m_fPower < m_fCantWalkPowerBegin)
+    if (GetPower() < m_fCantWalkPowerBegin)
         m_condition_flags.set(eCantWalk, TRUE);
-    else if (m_fPower > m_fCantWalkPowerEnd)
+    else if (GetPower() > m_fCantWalkPowerEnd)
         m_condition_flags.set(eCantWalk, FALSE);
     return m_condition_flags.test(eCantWalk);
 }
+
+
 
 #include "CustomOutfit.h"
 
@@ -472,9 +402,9 @@ bool CActorCondition::IsCantWalkWeight()
 
 bool CActorCondition::IsCantSprint()
 {
-    if (m_fPower < m_fCantSprintPowerBegin)
+    if (GetPower() < m_fCantSprintPowerBegin)
         m_condition_flags.set(eCantSprint, TRUE);
-    else if (m_fPower > m_fCantSprintPowerEnd)
+    else if (GetPower() > m_fCantSprintPowerEnd)
         m_condition_flags.set(eCantSprint, FALSE);
     return m_condition_flags.test(eCantSprint);
 }
@@ -486,16 +416,16 @@ bool CActorCondition::IsCantJump(float weight)
         return false;
     }
 
-    float power = m_fJumpPower;
-    power += m_fJumpWeightPower * weight * (weight > 1.f ? m_fOverweightJumpK : 1.f);
-    return m_fPower < HitPowerEffect(power);
+    float power_ = m_fJumpPower;
+    power_ += m_fJumpWeightPower * weight * (weight > 1.f ? m_fOverweightJumpK : 1.f);
+    return GetPower() < HitPowerEffect(power_);
 }
 
 bool CActorCondition::IsLimping()
 {
-    if (m_fPower < m_fLimpingPowerBegin || GetHealth() < m_fLimpingHealthBegin)
+    if (GetPower() < m_fLimpingPowerBegin || GetHealth() < m_fLimpingHealthBegin)
         m_condition_flags.set(eLimping, TRUE);
-    else if (m_fPower > m_fLimpingPowerEnd && GetHealth() > m_fLimpingHealthEnd)
+    else if (GetPower() > m_fLimpingPowerEnd && GetHealth() > m_fLimpingHealthEnd)
         m_condition_flags.set(eLimping, FALSE);
     return m_condition_flags.test(eLimping);
 }
@@ -504,10 +434,10 @@ extern bool g_bShowHudInfo;
 void CActorCondition::save(NET_Packet& output_packet)
 {
     inherited::save(output_packet);
-    save_data(m_fAlcohol, output_packet);
+    save_data(m_conds[eCondTypeAlcohol].cur, output_packet);
     save_data(m_condition_flags, output_packet);
-    save_data(m_fSatiety, output_packet);
-    save_data(m_fThirst, output_packet);
+    save_data(m_conds[eCondTypeSatiety].cur, output_packet);
+    save_data(m_conds[eCondTypeThirst].cur, output_packet);
 }
 
 #include "alife_registry_wrappers.h"
@@ -516,13 +446,10 @@ void CActorCondition::save(NET_Packet& output_packet)
 void CActorCondition::load(IReader& input_packet)
 {
     inherited::load(input_packet);
-    load_data(m_fAlcohol, input_packet);
+    load_data(m_conds[eCondTypeAlcohol].cur, input_packet);
     load_data(m_condition_flags, input_packet);
-    load_data(m_fSatiety, input_packet);
-    if (ai().get_alife()->header().version() > 8)
-    {
-        load_data(m_fThirst, input_packet);
-    }
+    load_data(m_conds[eCondTypeSatiety].cur, input_packet);
+    load_data(m_conds[eCondTypeThirst].cur, input_packet);
 }
 
 void CActorCondition::reinit()
@@ -531,23 +458,6 @@ void CActorCondition::reinit()
     m_condition_flags.set(eLimping, FALSE);
     m_condition_flags.set(eCantWalk, FALSE);
     m_condition_flags.set(eCantSprint, FALSE);
-    m_fSatiety = 1.f;
-    m_fAlcohol = 0.f;
-    m_fThirst = 1.f;
-}
-
-void CActorCondition::ChangeAlcohol(float value) { m_fAlcohol += value; }
-
-void CActorCondition::ChangeSatiety(float value)
-{
-    m_fSatiety += value;
-    clamp(m_fSatiety, 0.0f, 1.0f);
-}
-
-void CActorCondition::ChangeThirst(float value)
-{
-    m_fThirst += value;
-    clamp(m_fThirst, 0.0f, 1.0f);
 }
 
 void CActorCondition::UpdateTutorialThresholds()

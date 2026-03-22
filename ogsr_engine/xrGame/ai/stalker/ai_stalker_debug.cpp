@@ -254,7 +254,7 @@ void CAI_Stalker::OnHUDDraw(CCustomHUD* hud, u32 context_id, IRenderable* root)
     HUD().Font().pFontStat->OutNext("memory");
     HUD().Font().pFontStat->OutNext("%sname          : %s", indent, *cName());
     HUD().Font().pFontStat->OutNext("%sid            : %d", indent, ID());
-    HUD().Font().pFontStat->OutNext("%shealth        : %f", indent, conditions().health());
+    HUD().Font().pFontStat->OutNext("%shealth        : %f", indent, conditions().GetHealth());
     HUD().Font().pFontStat->OutNext("%swounded       : %c", indent, wounded() ? '+' : '-');
     // visual
     HUD().Font().pFontStat->OutNext("%svisual", indent);

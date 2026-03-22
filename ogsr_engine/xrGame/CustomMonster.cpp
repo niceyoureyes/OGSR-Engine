@@ -323,7 +323,7 @@ void CCustomMonster::shedule_Update(u32 DT)
         Device.Statistic->AI_Think.End();
 
         // Look and action streams
-        float temp = conditions().health();
+        float temp = conditions().GetHealth();
         if (temp > 0)
         {
             Exec_Action(dt);

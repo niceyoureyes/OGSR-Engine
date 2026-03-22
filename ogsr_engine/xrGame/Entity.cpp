@@ -87,11 +87,11 @@ void CEntity::Die(CObject* who)
 float CEntity::CalcCondition(float hit)
 {
     // If Local() - perform some logic
-    if (Local() && g_Alive())
-    {
-        SetfHealth(GetfHealth() - hit);
-        SetfHealth((GetfHealth() < -1000) ? -1000 : GetfHealth());
-    }
+    //if (Local() && g_Alive())
+    //{
+    //    SetfHealth(GetfHealth() - hit);
+    //    SetfHealth((GetfHealth() < -1000) ? -1000 : GetfHealth());
+    //}
     return hit;
 }
 

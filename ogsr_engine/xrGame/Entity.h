@@ -31,7 +31,7 @@ public:
     /*virtual*/ IC float GetfHealth() const { return m_entity_condition->GetHealth(); }
     /*virtual*/ IC float SetfHealth(float value)
     {
-        m_entity_condition->health() = value;
+        m_entity_condition->SetHealth(value);
         return value;
     }
     IC CEntityCondition* conditions() { return smart_cast<CEntityCondition*>(m_entity_condition); }
@@ -75,8 +75,8 @@ public:
     bool IsMyCamera() const;
 
     //	virtual float			g_Health			()const	{ return GetfHealth();}
-    /*	virtual*/ IC float GetMaxHealth() const { return m_entity_condition->max_health(); }
-    /*	virtual*/ IC void SetMaxHealth(float v) { m_entity_condition->max_health() = v; }
+    /*	virtual*/ IC float GetMaxHealth() const { return m_entity_condition->GetMaxHealth(); }
+    /*	virtual*/ IC void SetMaxHealth(float v) { m_entity_condition->SetMaxHealth(v); }
 
     virtual float GetHotness() override;
     virtual void OnChangeVisual() override;

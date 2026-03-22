@@ -350,7 +350,7 @@ void CAI_Bloodsucker::SatisfyVampire()
     health += m_vampire_gain_health;
 
     health = std::min(health, conditions().GetMaxHealth());
-    conditions().health() = health;
+    conditions().SetHealth(health);
 }
 
 void CAI_Bloodsucker::CheckSpecParams(u32 spec_params)

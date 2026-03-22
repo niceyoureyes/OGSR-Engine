@@ -715,7 +715,7 @@ void CAI_Stalker::shedule_Update(u32 DT)
         VERIFY(_valid(Position()));
 
         // Look and action streams
-        float temp = conditions().health();
+        float temp = conditions().GetHealth();
         if (temp > 0)
         {
             START_PROFILE("stalker/schedule_update/feel_touch")
