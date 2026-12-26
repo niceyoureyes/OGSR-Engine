@@ -14,9 +14,10 @@
 	<progress_bar_health x="33" y="5" width="110" height="10" horz="1" min="0" max="100" pos="0">
 		<progress>
 			<texture a="255" r="255" g="255" b="255">ui_hud_shk_health</texture>
+			<text font="letterica16" x="0" y="0" color="ui_clr_1"/>
 		</progress>
 		<background>
-			<texture a="100" r="255" g="255" b="255">ui_hud_shkala_armor</texture>
+			<texture a="100" r="255" g="255" b="255">ui_hud_shk_health</texture>
 			<text font="letterica16" x="0" y="0" color="ui_clr_1"/>
 		</background>
 	</progress_bar_health>
@@ -30,8 +31,13 @@
 
 	<progress_bar_armor x="33" y="24" width="110" height="10" horz="1" min="0" max="100" pos="0">
 		<progress>
-			<texture>ui_hud_shk_armour</texture>
+			<texture a="255" r="255" g="255" b="255">ui_hud_shk_armour</texture>
+			<text font="letterica16" x="0" y="0" color="ui_clr_1"/>
 		</progress>
+		<background>
+			<texture a="100" r="255" g="255" b="255">ui_hud_shk_armour</texture>
+			<text font="letterica16" x="0" y="0" color="ui_clr_1"/>
+		</background>
 	</progress_bar_armor>
 	
 	<static_weapon x="860" y="692" width="120" height="65">
