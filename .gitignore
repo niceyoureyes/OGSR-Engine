@@ -1,5 +1,6 @@
 ﻿# Папки
 /.vs
+.vscode/
 /3rd_party/_LIB
 /3rd_party/_TEMP
 /ogsr_engine/_LIB

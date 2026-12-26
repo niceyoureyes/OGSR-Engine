@@ -1,0 +1,31 @@
+# Strict Workspace & Windows Security Rules
+
+1. **Workspace Boundary:** Operate STRICTLY inside the current project root directory (`./`). Never read, create, modify, or delete files in parent directories (`../`), user profile folders (`C:\Users\`), or Windows system directories (`C:\Windows`, `C:\Program Files`).
+2. **No Privilege Escalation:** NEVER run commands with administrator privileges (`runas`, `Start-Process -Verb RunAs`, `gsudo`, etc.) and never modify Windows Registry (`reg`, `Set-ItemProperty HKLM:\...`) or system environment variables.
+3. **Local Environment Only:** Do not install global packages or tools system-wide. Use only project-local environments (e.g., local virtual environments, local package folders) and relative paths.
+4. **Destructive Actions:** Never run recursive deletion commands (`Remove-Item -Recurse -Force`, `rmdir /s /q`, `del /f /s`) or `git push --force` without explicitly explaining the impact first.
+5. **Windows Build Context:** Target native Windows environment for build and execution scripts using standard project build tools.
+
+**Build Toolchain Exception:** Read-only access to the installed compiler toolchain (MSVC / Windows SDK) under `C:\Program Files` is permitted *solely* for building the project (e.g., running `cl.exe`, `vcvars64.bat`, reading SDK headers). No other reads of system directories are allowed.
+
+6. **Never push without confirmation:** NEVER run any `git push` command without the user's explicit confirmation. Ask a clear question first and wait for an explicit "да" (yes) answer before pushing.
+
+## Build Commands (slash-commands)
+
+When the user sends one of these slash-commands, run the exact command below via the terminal and report the result (success, or the list of errors). These are explicit user-requested builds; do not modify any source code while running them.
+
+MSBuild (VS 2026, toolset v145):
+`C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\amd64\MSBuild.exe`
+Solution:
+`C:\Users\iliec\source\repos\stalker\OGSR-Engine\Engine.sln`
+
+- **/build** — build everything (incremental):
+  `<MSBuild> <Solution> /p:Configuration=Release /p:Platform=x64 /nologo /v:minimal`
+
+- **/rebuild** — rebuild everything (clean):
+  `<MSBuild> <Solution> /t:Rebuild /p:Configuration=Release /p:Platform=x64 /nologo /v:minimal`
+
+- **/bgame** — build only the `xrGame` project (its dependencies must already be built):
+  `<MSBuild> <Solution> /t:xrGame /p:Configuration=Release /p:Platform=x64 /nologo /v:minimal`
+
+Important: do NOT add `/m` (parallel MSBuild) — it deadlocks when invoked from the terminal. Keep single-node; per-project `/MP` still parallelizes compilation.

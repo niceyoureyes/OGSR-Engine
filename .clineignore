@@ -1,0 +1,18 @@
+# Secrets and keys
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+secrets/
+config/secrets*
+
+# Other
+.git/
+node_modules/
+venv/
+.venv/
+__pycache__/
+bin/
+obj/
