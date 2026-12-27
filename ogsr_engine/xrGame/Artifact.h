@@ -91,6 +91,7 @@ public:
     bool m_bCanSpawnZone;
 
     float m_fHealthRestoreSpeed;
+    float m_fHealthBasicRestoreCoef;
     float m_fSatietyRestoreSpeed;
     float m_fPowerRestoreSpeed;
     float m_fBleedingRestoreSpeed;

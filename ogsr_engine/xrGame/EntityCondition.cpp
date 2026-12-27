@@ -73,6 +73,8 @@ void CEntityCondition::reinit_vals()
         m_conds[i].speed_total_UI = 0.f;
     }
 
+    m_fHealthBasicRestoreCoef = 0.f;
+
     m_conds[eCondTypeHealth].cur = MAX_HEALTH; SetHealth(MAX_HEALTH);
     m_conds[eCondTypeHealth].min = MIN_HEALTH;
     m_conds[eCondTypeHealth].max = MAX_HEALTH; SetMaxHealth(MAX_HEALTH);
@@ -410,6 +412,7 @@ float CEntityCondition::BleedingSpeed()
 
 void CEntityCondition::UpdateHealth()
 {
+    float health_basic_restore;
     float health_restore = GetSpeedHealth();
     float art_restore    = GetSpeedArtHealth();
     float rad_roat_speed = GetRadiation()  * m_scaler.Scale(eCondTypeRadiation, eCondTypeHealth, GetRadiation()) * GetRel_RadiationHealth();
@@ -417,7 +420,7 @@ void CEntityCondition::UpdateHealth()
     float starve_speed   = GetMaxSatiety() * m_scaler.Scale(eCondTypeSatiety, eCondTypeHealth, GetSatiety())     * GetRel_SatietyHealth();
     float dry_speed      = GetMaxThirst()  * m_scaler.Scale(eCondTypeThirst, eCondTypeHealth, GetThirst())       * GetRel_ThirstHealth();
 
-    if (m_bIsBleeding)
+    if( m_bIsBleeding )
     {
         if (health_restore > 0)
             health_restore = 0;
@@ -429,7 +432,12 @@ void CEntityCondition::UpdateHealth()
             dry_speed = 0;
     }
 
-    ChangeSpeedTotalValue(eCondTypeHealth, health_restore + art_restore + rad_roat_speed + bleeding_speed + starve_speed + dry_speed);
+    if( (health_basic_restore = (health_restore + starve_speed + dry_speed)) > 0.0 )
+    {
+        health_basic_restore *= (1.0f + GetHealthBasicRestoreCoef());
+    }
+
+    ChangeSpeedTotalValue(eCondTypeHealth, health_basic_restore + art_restore + rad_roat_speed + bleeding_speed);
 }
 
 void CEntityCondition::UpdatePower(bool is_jump)

@@ -10,6 +10,12 @@
 
 6. **Never push without confirmation:** NEVER run any `git push` command without the user's explicit confirmation. Ask a clear question first and wait for an explicit "да" (yes) answer before pushing.
 
+7. **File encoding — no mojibake (кракозябры):** The editor and file-reading tools assume UTF-8, but many repo `.ltx`/`.xml` config files are Windows-1251 (CP1251) and contain Cyrillic comments. Editing such a file directly CORRUPTS the Cyrillic into `�`. Before editing any file that may contain non-ASCII (Cyrillic) text:
+   - Check its encoding (first bytes, valid UTF-8, or presence of `EF BF BD` = U+FFFD).
+   - If it is CP1251 (not UTF-8), convert it to UTF-8 (no BOM) FIRST, then edit:
+     `$c = [System.IO.File]::ReadAllText($p, [System.Text.Encoding]::GetEncoding(1251)); [System.IO.File]::WriteAllText($p, $c, (New-Object System.Text.UTF8Encoding($false)))`
+   - After editing, verify Cyrillic comments still render correctly (no `�`).
+
 ## Build Commands (slash-commands)
 
 When the user sends one of these slash-commands, run the exact command below via the terminal and report the result (success, or the list of errors). These are explicit user-requested builds; do not modify any source code while running them.

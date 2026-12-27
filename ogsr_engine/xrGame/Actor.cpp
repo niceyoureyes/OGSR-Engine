@@ -1380,6 +1380,7 @@ void CActor::ApplyArtefactEffects(ActorRestoreParams& r, CArtefact* artefact)
 
     r.BleedingRestoreSpeed += artefact->m_fBleedingRestoreSpeed * k;
     r.HealthRestoreSpeed += artefact->m_fHealthRestoreSpeed * k;
+    r.HealthBasicRestoreCoef += artefact->m_fHealthBasicRestoreCoef * k;
     r.PowerRestoreSpeed += artefact->m_fPowerRestoreSpeed * k;
 
     if (Core.Features.test(xrCore::Feature::af_satiety))
@@ -1555,6 +1556,7 @@ void CActor::UpdateArtefactsOnBelt()
     conditions().SetSpeedArtValue(eCondTypeThirst, effects.ThirstRestoreSpeed);
     conditions().SetSpeedArtValue(eCondTypePsyHealth, effects.PsyHealthRestoreSpeed);
     conditions().SetSpeedArtValue(eCondTypeRadiation, effects.RadiationRestoreSpeed);
+    conditions().SetHealthBasicRestoreCoef(effects.HealthBasicRestoreCoef);
 
     callback(GameObject::eUpdateArtefactsOnBelt)(f_update_time);
 }

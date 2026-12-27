@@ -187,6 +187,7 @@ public:
     IC float GetSpeedArtSatiety() const { return -GetSpeedArtValue(eCondTypeSatiety); }
     IC float GetSpeedArtThirst() const { return -GetSpeedArtValue(eCondTypeThirst); }
     IC float GetSpeedArtEntityMorale() const { return GetSpeedArtValue(eCondTypeMorale); }
+    IC float GetHealthBasicRestoreCoef() const { return m_fHealthBasicRestoreCoef; }
 
     //speed total
     IC float GetSpeedTotalValue(ECondType val_type) const
@@ -275,6 +276,7 @@ public:
     void SetSpeedArtSatiety(float value) { SetSpeedArtValue(eCondTypeSatiety, -value); }
     void SetSpeedArtThirst(float value) { SetSpeedArtValue(eCondTypeThirst, -value); }
     void SetSpeedArtEntityMorale(float value) { SetSpeedArtValue(eCondTypeMorale, value); }
+    void SetHealthBasicRestoreCoef(float value) { m_fHealthBasicRestoreCoef = value; }
     /**************** CHANGE user functions ****************/
 
     //current and deltas
@@ -418,6 +420,7 @@ protected:
     // величины кастом
     float m_fMinWoundSize;
     bool m_bIsBleeding;
+    float m_fHealthBasicRestoreCoef;
 
     // части хита, затрачиваемые на уменьшение здоровья и силы
     float m_fHealthHitPart[ALife::eHitTypeMax]{};

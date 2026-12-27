@@ -66,6 +66,7 @@ class CCar;
 struct ActorRestoreParams
 {
     float HealthRestoreSpeed;
+    float HealthBasicRestoreCoef;
     float PowerRestoreSpeed;
     float BleedingRestoreSpeed;
     float SatietyRestoreSpeed;
