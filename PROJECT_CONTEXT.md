@@ -29,3 +29,34 @@
 - Общие настройки сборки: `OgsrBuildProps.props` (C++20, x64, LargeAddressAware).
 - Выходные бинарники: `C:\Users\iliec\source\repos\stalker\OGSR-Engine\bin_x64`
 - Установлено: Visual Studio 2022 (Community) и VS 18 / 2026 (Community).
+
+## Изменённые файлы (текущая работа)
+
+Файлы, которые изменяли/добавляли в мод-папке (полные пути):
+
+- **artefacts.ltx** — свойства артефактов (`power_restore_speed` ×1000; электрам `cost = 1`):
+  `C:\Users\iliec\source\repos\stalker\OGSR-Engine\Game\Resources_SoC_1.0006\gamedata\config\misc\artefacts.ltx`
+
+- **trade_trader.ltx** — торговля Сидоровича (электры продаются за 1 руб):
+  `C:\Users\iliec\source\repos\stalker\OGSR-Engine\Game\Resources_SoC_1.0006\gamedata\config\misc\trade_trader.ltx`
+
+## Система торговли STALKER (файлы trade_*.ltx)
+
+В секции `[trader]` три ключевых параметра:
+
+- **buy_condition** → ссылка на секцию со списком того, что торговец **ПОКУПАЕТ** у игрока.
+  Формат строки: `item = <friend_factor>, <enemy_factor>` (множители цены для «друга»/«врага»).
+  Пустое значение (`;NO TRADE`) = торговец НЕ покупает этот предмет.
+
+- **sell_condition** → ссылка на секцию со списком того, что торговец **ПРОДАЁТ** игроку.
+  Формат строки: `item = <friend_factor>, <enemy_factor>`.
+  Пустое значение (`;NO TRADE`) = торговец НЕ продаёт этот предмет.
+
+- **buy_supplies** → ссылка на секцию с **ЗАПАСОМ** торговца (что у него физически есть в инвентаре).
+  Формат строки: `item = <count>, <probability>` (count копий, каждая спавнится с вероятностью probability).
+
+Чтобы торговец ПРОДАВАЛ предмет, нужно:
+1. добавить его в `buy_supplies` (запас) — иначе у него его физически нет;
+2. разрешить в `sell_condition` (не `;NO TRADE`) — иначе он его не продаёт.
+
+Цена продажи = `cost` (из config предмета) × множитель из sell_condition (friend_factor / enemy_factor).

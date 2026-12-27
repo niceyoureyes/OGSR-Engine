@@ -332,7 +332,7 @@ void CActorCondition::UpdatePower(bool is_jump)
         m_scaler.Load(eCondTypeWeightJump , eCondTypePower, overweight, 20, {overweight, 0, 10, 20}, {3, 5, 8, 13});
 
         m_move_coefs[eActMoveTypeStand] = CActorMoveCoef(2.0, 0.025, 1);
-        m_move_coefs[eActMoveTypeWalk]  = CActorMoveCoef(1.4, 0.025, 1);
+        m_move_coefs[eActMoveTypeWalk]  = CActorMoveCoef(1.5, 0.025, 1);
         m_move_coefs[eActMoveTypeAccel] = CActorMoveCoef(1.2, 0.025, 2);
         m_move_coefs[eActMoveTypeRun]   = CActorMoveCoef(1.0, 0.025, 4);
         m_move_coefs[eActMoveTypeJump]  = CActorMoveCoef(0.5, 0.025, 8);
