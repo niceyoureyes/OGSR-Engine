@@ -84,6 +84,10 @@
 		<texture>ui_hud_icon_eat</texture>
 	</starvation_static>
 
+	<thirst_static x="0" y="0" width="64" height="64">
+		<texture>ui_hud_icon_eat</texture>
+	</thirst_static>
+
 	<psy_health_static x="0" y="0" width="64" height="64">
 		<texture>ui_hud_icon_psycho</texture>
 	</psy_health_static>

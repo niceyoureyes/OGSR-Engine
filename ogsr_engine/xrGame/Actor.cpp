@@ -1376,49 +1376,20 @@ void CActor::UpdateArtefactPanel()
 
 void CActor::ApplyArtefactEffects(ActorRestoreParams& r, CArtefact* artefact)
 {
-    float k = (Core.Features.test(xrCore::Feature::af_zero_condition) && fis_zero(artefact->GetCondition())) ? 0.f : 1.f;
+    float k = fis_zero(artefact->GetCondition()) ? 0.f : 1.f;
 
     r.BleedingRestoreSpeed += artefact->m_fBleedingRestoreSpeed * k;
     r.HealthRestoreSpeed += artefact->m_fHealthRestoreSpeed * k;
     r.HealthBasicRestoreCoef += artefact->m_fHealthBasicRestoreCoef * k;
     r.PowerRestoreSpeed += artefact->m_fPowerRestoreSpeed * k;
 
-    if (Core.Features.test(xrCore::Feature::af_satiety))
-        r.SatietyRestoreSpeed += artefact->m_fSatietyRestoreSpeed * k;
+    r.SatietyRestoreSpeed += artefact->m_fSatietyRestoreSpeed * k;
 
-    if (Core.Features.test(xrCore::Feature::actor_thirst))
-        r.ThirstRestoreSpeed += artefact->m_fThirstRestoreSpeed * k;
+    r.ThirstRestoreSpeed += artefact->m_fThirstRestoreSpeed * k;
 
-    if (Core.Features.test(xrCore::Feature::af_psy_health))
-    {
-        if (Core.Features.test(xrCore::Feature::objects_radioactive))
-        {
-            if (artefact->PsyHealthRestoreSpeed() > 0)
-                r.PsyHealthRestoreSpeed += artefact->PsyHealthRestoreSpeed() * k;
-        }
-        else
-        {
-            r.PsyHealthRestoreSpeed += artefact->PsyHealthRestoreSpeed() * k;
-        }
-    }
-    if (Core.Features.test(xrCore::Feature::objects_radioactive))
-    {
-        if (artefact->RadiationRestoreSpeed() < 0)
-            r.RadiationRestoreSpeed += artefact->RadiationRestoreSpeed() * k;
-    }
-    else
-    {
-        if (artefact->RadiationRestoreSpeed() > 0 && Core.Features.test(xrCore::Feature::af_radiation_immunity_mod))
-        {
-            float new_rs = HitArtefactsOnBelt(artefact->RadiationRestoreSpeed(), ALife::eHitTypeRadiation, true);
-            if (new_rs > artefact->RadiationRestoreSpeed())
-                r.RadiationRestoreSpeed += new_rs * k;
-            else
-                r.RadiationRestoreSpeed += artefact->RadiationRestoreSpeed() * k;
-        }
-        else
-            r.RadiationRestoreSpeed += artefact->RadiationRestoreSpeed() * k;
-    }
+    r.PsyHealthRestoreSpeed += artefact->PsyHealthRestoreSpeed() * k;
+
+    r.RadiationRestoreSpeed += artefact->RadiationRestoreSpeed() * k;
 }
 
 ActorRestoreParams CActor::ActiveArtefactsOnBelt()
@@ -1433,40 +1404,6 @@ ActorRestoreParams CActor::ActiveArtefactsOnBelt()
         if (artefact)
         {
             ApplyArtefactEffects(r, artefact);
-        }
-    }
-
-    if (Core.Features.test(xrCore::Feature::objects_radioactive))
-    {
-        auto& map_all = inventory().m_all;
-        for (TIItemContainer::iterator it = map_all.begin(); map_all.end() != it; ++it)
-        {
-            CInventoryItem* obj = smart_cast<CInventoryItem*>(*it);
-
-            float k = (Core.Features.test(xrCore::Feature::af_zero_condition) && fis_zero(obj->GetCondition())) ? 0.f : 1.f;
-
-            if (Core.Features.test(xrCore::Feature::af_psy_health))
-            {
-                // только уменьшение пси здоровоья
-                if (obj->PsyHealthRestoreSpeed() < 0)
-                {
-                    r.PsyHealthRestoreSpeed += obj->PsyHealthRestoreSpeed() * k;
-                }
-            }
-            // только увеличение радиации
-            if (obj->RadiationRestoreSpeed() > 0)
-            {
-                if (Core.Features.test(xrCore::Feature::af_radiation_immunity_mod))
-                {
-                    float new_rs = HitArtefactsOnBelt(obj->RadiationRestoreSpeed(), ALife::eHitTypeRadiation, true);
-                    if (new_rs > obj->RadiationRestoreSpeed())
-                        r.RadiationRestoreSpeed += new_rs * k;
-                    else
-                        r.RadiationRestoreSpeed += obj->RadiationRestoreSpeed() * k;
-                }
-                else
-                    r.RadiationRestoreSpeed += obj->RadiationRestoreSpeed() * k;
-            }
         }
     }
 
@@ -1488,40 +1425,19 @@ ActorRestoreParams CActor::ActiveArtefactsOnBelt()
             CCustomOutfit* outfit = smart_cast<CCustomOutfit*>(outfit_item);
             if (outfit)
             {
-                float k = (Core.Features.test(xrCore::Feature::af_zero_condition) && fis_zero(outfit->GetCondition())) ? 0.f : 1.f;
+                float k = fis_zero(outfit->GetCondition()) ? 0.f : 1.f;
 
                 r.BleedingRestoreSpeed += outfit->m_fBleedingRestoreSpeed * k;
                 r.HealthRestoreSpeed += outfit->m_fHealthRestoreSpeed * k;
                 r.PowerRestoreSpeed += outfit->m_fPowerRestoreSpeed * k;
 
-                if (Core.Features.test(xrCore::Feature::af_satiety))
-                    r.SatietyRestoreSpeed += outfit->m_fSatietyRestoreSpeed * k;
+                r.SatietyRestoreSpeed += outfit->m_fSatietyRestoreSpeed * k;
 
-                if (Core.Features.test(xrCore::Feature::actor_thirst))
-                    r.ThirstRestoreSpeed += outfit->m_fThirstRestoreSpeed * k;
+                r.ThirstRestoreSpeed += outfit->m_fThirstRestoreSpeed * k;
 
-                if (Core.Features.test(xrCore::Feature::af_psy_health))
-                {
-                    if (Core.Features.test(xrCore::Feature::objects_radioactive))
-                    {
-                        if (outfit->PsyHealthRestoreSpeed() > 0)
-                            r.PsyHealthRestoreSpeed += outfit->PsyHealthRestoreSpeed() * k;
-                    }
-                    else
-                    {
-                        r.PsyHealthRestoreSpeed += outfit->PsyHealthRestoreSpeed() * k;
-                    }
-                }
+                r.PsyHealthRestoreSpeed += outfit->PsyHealthRestoreSpeed() * k;
 
-                if (Core.Features.test(xrCore::Feature::objects_radioactive))
-                {
-                    if (outfit->RadiationRestoreSpeed() < 0)
-                        r.RadiationRestoreSpeed += outfit->RadiationRestoreSpeed() * k;
-                }
-                else
-                {
-                    r.RadiationRestoreSpeed += outfit->RadiationRestoreSpeed() * k;
-                }
+                r.RadiationRestoreSpeed += outfit->RadiationRestoreSpeed() * k;
             }
         }
     }
@@ -1570,9 +1486,9 @@ float CActor::HitArtefactsOnBelt(float hit_power, ALife::EHitType hit_type, bool
         CArtefact* artefact = smart_cast<CArtefact*>(*it);
         if (artefact)
         {
-            if (!Core.Features.test(xrCore::Feature::af_zero_condition) || !fis_zero(artefact->GetCondition()))
+            if (!fis_zero(artefact->GetCondition()))
             {
-                res_hit_power_k += artefact->m_ArtefactHitImmunities.AffectHit(1.0f, hit_type);
+                res_hit_power_k += artefact->m_ArtefactHitImmunities.GetHitImmunity(hit_type);
                 _af_count += 1.0f;
             }
         }
@@ -1584,9 +1500,9 @@ float CActor::HitArtefactsOnBelt(float hit_power, ALife::EHitType hit_type, bool
         CArtefact* helmet = smart_cast<CArtefact*>(helm);
         if (helmet)
         {
-            if (!Core.Features.test(xrCore::Feature::af_zero_condition) || !fis_zero(helmet->GetCondition()))
+            if (!fis_zero(helmet->GetCondition()))
             {
-                res_hit_power_k += helmet->m_ArtefactHitImmunities.AffectHit(1.0f, hit_type);
+                res_hit_power_k += helmet->m_ArtefactHitImmunities.GetHitImmunity(hit_type);
                 _af_count += 1.0f;
             }
         }

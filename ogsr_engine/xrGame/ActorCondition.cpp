@@ -470,12 +470,7 @@ void CActorCondition::UpdateTutorialThresholds()
     static float _cRadiation = pSettings->r_float("tutorial_conditions_thresholds", "radiation");
     static float _cWpnCondition = pSettings->r_float("tutorial_conditions_thresholds", "weapon_jammed");
     static float _cPsyHealthThr = pSettings->r_float("tutorial_conditions_thresholds", "psy_health");
-    static float _cThirst = 0.0f;
-
-    if (Core.Features.test(xrCore::Feature::actor_thirst))
-    {
-        _cThirst = pSettings->r_float("tutorial_conditions_thresholds", "thirst");
-    }
+    static float _cThirst = READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "thirst", 0.5f);
 
     bool b = true;
     if (b && !m_condition_flags.test(eCriticalPowerReached) && GetPower() < _cPowerThr)
@@ -506,14 +501,11 @@ void CActorCondition::UpdateTutorialThresholds()
         strcpy_s(cb_name, "_G.on_actor_satiety");
     }
 
-    if (Core.Features.test(xrCore::Feature::actor_thirst))
+    if (b && !m_condition_flags.test(eCriticalThirstReached) && GetThirst() < _cThirst)
     {
-        if (b && !m_condition_flags.test(eCriticalThirstReached) && GetThirst() < _cThirst)
-        {
-            m_condition_flags.set(eCriticalThirstReached, true);
-            b = false;
-            xr_strcpy(cb_name, "_G.on_actor_thirst");
-        }
+        m_condition_flags.set(eCriticalThirstReached, true);
+        b = false;
+        xr_strcpy(cb_name, "_G.on_actor_thirst");
     }
 
     if (b && !m_condition_flags.test(eCriticalRadiationReached) && GetRadiation() > _cRadiation)

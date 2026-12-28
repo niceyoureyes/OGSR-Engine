@@ -218,11 +218,8 @@ void CUIMainIngameWnd::Init()
     xml_init.InitStatic(uiXml, "invincible_static", 0, &UIInvincibleIcon);
     UIInvincibleIcon.Show(false);
 
-    if (Core.Features.test(xrCore::Feature::actor_thirst))
-    {
-        xml_init.InitStatic(uiXml, "thirst_static", 0, &UIThirstIcon);
-        UIThirstIcon.Show(false);
-    }
+    xml_init.InitStatic(uiXml, "thirst_static", 0, &UIThirstIcon);
+    UIThirstIcon.Show(false);
 
     constexpr const char* warningStrings[] = {
         "jammed",     "radiation", "wounds", "starvation",
@@ -233,10 +230,10 @@ void CUIMainIngameWnd::Init()
 
     // Загружаем пороговые значения для индикаторов
     EWarningIcons i = ewiWeaponJammed;
-    while (i <= (Core.Features.test(xrCore::Feature::actor_thirst) ? ewiThirst : ewiInvincible))
+    while (i <= ewiThirst)
     {
         // Читаем данные порогов для каждого индикатора
-        const char* cfgRecord = pSettings->r_string("main_ingame_indicators_thresholds", warningStrings[static_cast<int>(i) - 1]);
+        const char* cfgRecord = READ_IF_EXISTS(pSettings, r_string, "main_ingame_indicators_thresholds", warningStrings[static_cast<int>(i) - 1], "0.5,0.6,0.7,0.8,0.9");
         u32 count = _GetItemCount(cfgRecord);
 
         char singleThreshold[8];
@@ -363,7 +360,7 @@ void CUIMainIngameWnd::Update()
         UpdateActiveItemInfo();
 
         EWarningIcons i = ewiWeaponJammed;
-        while (!external_icon_ctrl && i <= (Core.Features.test(xrCore::Feature::actor_thirst) ? ewiThirst : ewiInvincible))
+        while (!external_icon_ctrl && i <= ewiThirst)
         {
             float value{};
             switch (i)

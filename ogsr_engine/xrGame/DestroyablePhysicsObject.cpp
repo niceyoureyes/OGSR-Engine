@@ -81,7 +81,7 @@ void CDestroyablePhysicsObject::Hit(SHit* pHDS)
 {
     SHit HDS = *pHDS;
     callback(GameObject::eHit)(lua_game_object(), HDS.power, HDS.dir, smart_cast<const CGameObject*>(HDS.who)->lua_game_object(), HDS.bone());
-    HDS.power = CHitImmunity::AffectHit(HDS.power, HDS.hit_type);
+    HDS.power *= GetHitImmunity(HDS.hit_type);
     float hit_scale = 1.f, wound_scale = 1.f;
     CDamageManager::HitScale(HDS.bone(), hit_scale, wound_scale);
     HDS.power *= hit_scale;

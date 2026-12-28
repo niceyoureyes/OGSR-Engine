@@ -17,8 +17,6 @@ CHitImmunity::CHitImmunity()
 
 CHitImmunity::~CHitImmunity() {}
 
-float CHitImmunity::AffectHit(float power, ALife::EHitType hit_type) { return power * m_HitTypeK[hit_type]; }
-
 float get_burn_immunity(CHitImmunity* I) { return I->immunities()[ALife::eHitTypeBurn]; }
 void set_burn_immunity(CHitImmunity* I, float i) { I->immunities()[ALife::eHitTypeBurn] = i; }
 

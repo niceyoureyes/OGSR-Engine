@@ -236,11 +236,7 @@ void CActor::g_cl_CheckControls(u32 mstate_wf, Fvector& vControlAccel, float& Ju
 
         if ((mstate_wf & mcJump))
         {
-            float weight = 0.f;
-            if (Core.Features.test(xrCore::Feature::condition_jump_weight_mod))
-                weight = inventory().TotalWeight() / (inventory().GetMaxWeight() + ArtefactsAddWeight(false));
-            else
-                weight = inventory().TotalWeight() / MaxCarryWeight();
+            float weight = inventory().TotalWeight() / MaxCarryWeight();
 
             if (CanJump(weight))
             {
