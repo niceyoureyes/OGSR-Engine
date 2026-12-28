@@ -485,6 +485,15 @@ void CEntityCondition::load(IReader& input_packet)
 {
     m_bTimeValid = false;
 
+    // сбрасываем транзиентные накопители скоростей и дельт,
+    // чтобы после загрузки в HUD не отображались устаревшие/мусорные значения
+    for (size_t i = 0; i < eCondTypeMax; i++)
+    {
+        m_conds[i].speed_total = 0.f;
+        m_conds[i].speed_total_UI = 0.f;
+        m_conds[i].deltas = 0.f;
+    }
+
     u8 is_alive = input_packet.r_u8();
     if (is_alive)
     {

@@ -44,6 +44,7 @@ CActorCondition::CActorCondition(CActor* object) : inherited(object)
     m_fSprintK = 0.f;
 
     m_bJumpRequirePower = false;
+    m_bNeedSetWeightScaler = true;
 
     VERIFY(object);
     m_object = object;
@@ -284,7 +285,6 @@ void CActorCondition::PowerHit(float power_, bool apply_outfit)
 
 void CActorCondition::UpdatePower(bool is_jump)
 {
-    static bool need_set_weight_scaler = 1;
     EActorMoveType movet;
     ECondType ect;
     float x, xk = 1.f;
@@ -321,9 +321,9 @@ void CActorCondition::UpdatePower(bool is_jump)
     }
     
     /* First time initialisation */
-    if (need_set_weight_scaler)
+    if (m_bNeedSetWeightScaler)
     {
-        need_set_weight_scaler = 0;
+        m_bNeedSetWeightScaler = false;
         overweight = 0 - object().inventory().GetMaxWeight();
         m_scaler.Load(eCondTypeWeightStand, eCondTypePower, overweight, 20, {overweight, 0, 10, 20}, {0, 0, 0, 0 });
         m_scaler.Load(eCondTypeWeightWalk , eCondTypePower, overweight, 20, {overweight, 0, 10, 20}, {0, 1, 3, 7 });

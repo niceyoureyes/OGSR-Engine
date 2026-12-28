@@ -139,6 +139,7 @@ protected:
     float m_fLimpingHealthEnd;
 
     CActorMoveCoef m_move_coefs[eActMoveTypeMax];
+    bool m_bNeedSetWeightScaler;
 
 protected:
     Feel::Touch* monsters_feel_touch;
