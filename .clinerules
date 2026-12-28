@@ -16,6 +16,8 @@
      `$c = [System.IO.File]::ReadAllText($p, [System.Text.Encoding]::GetEncoding(1251)); [System.IO.File]::WriteAllText($p, $c, (New-Object System.Text.UTF8Encoding($false)))`
    - After editing, verify Cyrillic comments still render correctly (no `�`).
 
+8. **Unpacked original game resources:** The unpacked (original, unmodified) game files live at `C:\Users\iliec\Desktop\S.T.A.L.K.E.R. nye mod\to_gamedata` (subfolders `db0`..`dbd` = the unpacked game archives). When a file from the original game is needed (e.g., to copy into the mod's gamedata), COPY IT FROM THERE — do not parse the packed `.db` archives manually. This is a READ-ONLY source: never modify it.
+
 ## Build Commands (slash-commands)
 
 When the user sends one of these slash-commands, run the exact command below via the terminal and report the result (success, or the list of errors). These are explicit user-requested builds; do not modify any source code while running them.
@@ -35,3 +37,39 @@ Solution:
   `<MSBuild> <Solution> /t:xrGame /p:Configuration=Release /p:Platform=x64 /nologo /v:minimal`
 
 Important: do NOT add `/m` (parallel MSBuild) — it deadlocks when invoked from the terminal. Keep single-node; per-project `/MP` still parallelizes compilation.
+
+## File Commands (slash-commands)
+
+- **/copyfile `<relative_filename>`** — copy a file from the unpacked ORIGINAL game files into the mod's gamedata (destination: `Game\Resources_SoC_1.0006\gamedata`). If the destination already exists, do NOT overwrite it (protects user edits) — report it instead. Archive priority = last-mounted wins (like the engine): dbd > dbc > dbb > dba > db9 > ... > db0. Optional `dbX\` prefix in the argument forces a specific archive. Run in PowerShell (substitute the argument):
+
+```powershell
+$rel = ('<relative_filename>' -replace '/', '\').Trim('\')
+$srcRoot = 'C:\Users\iliec\Desktop\S.T.A.L.K.E.R. nye mod\to_gamedata'
+$dstRoot = 'C:\Users\iliec\source\repos\stalker\OGSR-Engine\Game\Resources_SoC_1.0006\gamedata'
+$dbs = 'dbd','dbc','dbb','dba','db9','db8','db7','db6','db5','db4','db3','db2','db1','db0'
+$firstSeg = ($rel -split '\\')[0]
+if ($firstSeg -match '^db[0-9a-d]$') { $dbs = @($firstSeg); $rel = $rel.Substring($firstSeg.Length + 1) }
+$found = $null
+foreach ($db in $dbs)
+{
+    $p = Join-Path (Join-Path $srcRoot $db) $rel
+    if (Test-Path -LiteralPath $p -PathType Leaf) { $found = $p; break }
+}
+$dst = Join-Path $dstRoot $rel
+if (-not $found)
+{
+    Write-Host "NOT FOUND: $rel (searched: $($dbs -join ', '))"
+}
+elseif (Test-Path -LiteralPath $dst)
+{
+    Write-Host "ALREADY EXISTS (not overwritten): $dst"
+}
+else
+{
+    New-Item -ItemType Directory -Path (Split-Path $dst) -Force | Out-Null
+    Copy-Item -LiteralPath $found -Destination $dst
+    $item = Get-Item -LiteralPath $dst
+    Write-Host "COPIED [db=$($found | Split-Path -Parent | Split-Path -Leaf)]: $rel -> gamedata\$rel ($($item.Length) bytes)"
+    Write-Host 'Reminder: check file encoding before editing (rule 7).'
+}
+```

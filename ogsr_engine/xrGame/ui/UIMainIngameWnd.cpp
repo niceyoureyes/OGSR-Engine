@@ -422,22 +422,22 @@ void CUIMainIngameWnd::Update()
     float hp_restore_tota = m_pActor->conditions().GetSpeedTotalUIHealth();
     float po_restore_tota = m_pActor->conditions().GetSpeedTotalUIPower();
 
-    sprintf_s(_buff, sizeof(_buff), "%04lld/%04lld %s%.6f"
+    sprintf_s(_buff, sizeof(_buff), "%04lld/%04lld %s%.3f"
                                   , (long long)(m_pActor->conditions().GetHealth() * 1000)
                                   , (long long)(m_pActor->conditions().GetMaxHealth() * 1000)
                                   , (hp_restore_tota >= 0 ? "+" : "")
-                                  , hp_restore_tota);
+                                  , hp_restore_tota * 10000);
 
     UIHealthBar.m_UIBackgroundItem.SetVTextAlignment(valCenter);
     UIHealthBar.m_UIBackgroundItem.SetText(_buff);
     UIHealthBar.m_UIProgressItem.SetVTextAlignment(valCenter);
     UIHealthBar.m_UIProgressItem.SetText(_buff);
 
-    sprintf_s(_buff, sizeof(_buff), "%04lld/%04lld %s%.6f"
+    sprintf_s(_buff, sizeof(_buff), "%04lld/%04lld %s%.3f"
                                   , (long long)(m_pActor->conditions().GetPower() * 1000)
                                   , (long long)(m_pActor->conditions().GetMaxPower() * 1000)
                                   , (po_restore_tota >= 0 ? "+" : "")
-                                  , po_restore_tota);
+                                  , po_restore_tota * 10000);
 
     UIArmorBar.m_UIBackgroundItem.SetVTextAlignment(valCenter);
     UIArmorBar.m_UIBackgroundItem.SetText(_buff);

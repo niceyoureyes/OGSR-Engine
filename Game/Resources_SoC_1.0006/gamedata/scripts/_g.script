@@ -1364,6 +1364,21 @@ function on_actor_bleeding()
 end
 
 function on_actor_satiety()
+	if has_alife_info("esc_trader_newbie") then
+		game.start_tutorial("part_13_satiety")
+	end
+	if not has_alife_info("encyclopedy_tutorial_satiety") then
+		db.actor:give_info_portion("encyclopedy_tutorial_satiety")
+	end
+end
+
+function on_actor_thirst()
+	if has_alife_info("esc_trader_newbie") then
+		game.start_tutorial("part_16_thirst")
+	end
+	if not has_alife_info("encyclopedy_tutorial_thirst") then
+		db.actor:give_info_portion("encyclopedy_tutorial_thirst")
+	end
 end
 
 --' Радиация
